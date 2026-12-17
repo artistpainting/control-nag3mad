@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق الكنترول - nag3mad</title>
+    <style>
+        body { font-family: Tahoma, Arial, sans-serif; background: #f0f4f8; margin: 0; padding: 10px; color: #222; }
+        .header { background: #1a365d; color: #fff; padding: 18px; border-radius: 8px; text-align: center; margin-bottom: 15px; }
+        .header h1 { margin: 0; font-size: 24px; }
+        .header p { margin: 5px 0 0 0; font-size: 14px; color: #cbd5e0; letter-spacing: 1px; }
+        .tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 15px; }
+        .tab-btn { flex: 1; min-width: 85px; padding: 10px 4px; background: #2b6cb0; color: #fff; border: none; border-radius: 6px; font-weight: bold; font-size: 11.5px; cursor: pointer; }
+        .tab-btn.active { background: #2f855a; }
+        .card { background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        input, select, textarea { width: 100%; padding: 10px; margin: 6px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; font-size: 15px; font-family: inherit; }
+        .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+        .btn-action { flex: 1; padding: 12px; background: #dd6b20; color: #fff; border: none; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; text-align: center; }
+        .btn-full { width: 100%; margin-top: 8px; }
+        .btn-blue { background: #2b6cb0; }
+        .btn-green { background: #2f855a; }
+        .btn-print { background: #2d3748; }
+        .btn-backup { background: #4a5568; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+        th, td { border: 1px solid #cbd5e0; padding: 6px; text-align: center; }
+        th { background: #1a365d; color: #fff; }
+        .hidden { display: none; }
+        .upload-box { background: #f8fafc; border: 1px dashed #2b6cb0; padding: 12px; border-radius: 6px; margin-top: 10px; }
+
+        /* تنسيق قصاصات الأرقام السرية شبكة 4×8 */
+        .tickets-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2mm;
+        }
+        .ticket {
+            height: 3.3cm;
+            border: 1.5px dashed #000;
+            padding: 1.5mm;
+            box-sizing: border-box;
+            text-align: center;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            font-size: 9.5px;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        .ticket-secret {
+            font-size: 13.5px;
+            font-weight: bold;
+            border-top: 1px dashed #333;
+            padding-top: 2px;
+        }
+
+        /* تنسيق ملصقات الطاولات (الستيكرات) - 3 أعمدة × 5 صفوف = 15 ملصق في ورقة A4 */
+        .desk-labels-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 3mm;
+        }
+        .desk-label {
+            border: 2px solid #1a365d;
+            border-radius: 6px;
+            padding: 2.5mm;
+            box-sizing: border-box;
+            background: #fff;
+            height: 52mm;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: center;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        .desk-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1.5px solid #cbd5e0;
+            padding-bottom: 2px;
+            font-size: 9px;
+            font-weight: bold;
+            color: #1a365d;
+        }
+        .desk-seat-box {
+            background: #1a365d;
+            color: #fff;
+            border-radius: 5px;
+            padding: 3px 0;
+            margin: 2px 0;
+        }
+        .desk-seat-label {
+            font-size: 9px;
+            display: block;
+        }
+        .desk-seat-num {
+            font-size: 22px;
+            font-weight: bold;
+            line-height: 1.1;
+        }
+        .desk-name {
+            font-size: 11px;
+            font-weight: bold;
+            color: #111;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .desk-grade {
+            font-size: 10px;
+            background: #edf2f7;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        /* تنسيق الشهادات: مطابق في المعاينة والطباعة 100% بدون أي فراغات تحت المواد */
+        .certs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 4mm;
+            align-items: start;
+        }
+        .cert {
+            border: 1.5px solid #1a365d;
+            padding: 3mm;
+            background: #fff;
+            box-sizing: border-box;
+            font-size: 9px;
+            page-break-inside: avoid;
+            break-inside: avoid;
+            height: auto;
+            display: block;
+        }
+        .cert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1.5px solid #1a365d;
+            padding-bottom: 3px;
+            margin-bottom: 4px;
+        }
+        .cert-logo { width: 28px; height: 28px; object-fit: contain; }
+        .cert table {
+            width: 100%;
+            margin-top: 3px;
+            margin-bottom: 0;
+            font-size: 8.5px;
+            border-collapse: collapse;
+        }
+        .cert th, .cert td {
+            padding: 2px 3px;
+            line-height: 1.2;
+            border: 1px solid #cbd5e0;
+        }
+        .cert-info {
+            margin: 3px 0;
+            text-align: center;
+            background: #f8fafc;
+            padding: 3px;
+            border-radius: 3px;
+            font-size: 8.5px;
+            border: 1px solid #e2e8f0;
+        }
+        .cert-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            padding-top: 4px;
+            border-top: 1px dashed #cbd5e0;
+            font-size: 8.5px;
+        }
+
+        /* تنسيق الشيت الكنترول العام ولوحة الأوائل */
+        .sheet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #1a365d;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+        .sheet-table th { font-size: 11px; padding: 4px 2px; }
+        .sheet-table td { font-size: 11px; padding: 4px 2px; }
+        .sub-col-head { background: #2c5282 !important; font-size: 9.5px !important; }
+        .fail-mark { color: #c53030; font-weight: bold; background: #fff5f5; }
+        .pass-status { color: #2f855a; font-weight: bold; }
+        .fail-status { color: #c53030; font-weight: bold; }
+        .rank-badge {
+            display: inline-block;
+            background: #dd6b20;
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .rank-1 { background: #d69e2e; }
+        .rank-2 { background: #718096; }
+        .rank-3 { background: #9c4221; }
+
+        /* تنسيق كشف المناداة حسب القاعة */
+        .hall-block {
+            border: 1.5px solid #1a365d;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        .hall-title {
+            background: #1a365d;
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* منع تجاوز أي عنصر حدود الشاشة على الهاتف والكمبيوتر */
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { width:100%; max-width:100%; overflow-x:hidden; }
+        body { padding: clamp(5px, 1.5vw, 14px); }
+        .header, .card, .section, .tabs, #certsArea, #studentsDisplayArea, #controlSheetArea, #topStudentsArea { min-width:0; max-width:100%; }
+        .tabs { display:flex; flex-wrap:wrap; width:100%; }
+        .tab-btn { min-width:0; flex:1 1 130px; overflow-wrap:anywhere; }
+        .btn-row { display:flex; flex-wrap:wrap; width:100%; }
+        .btn-row > * { flex:1 1 180px; min-width:0; }
+        button, input, select, textarea { max-width:100%; min-width:0; }
+        .section, .card { overflow:hidden; }
+        .card > div[style*="overflow-x:auto"], .table-scroll, #controlSheetArea > div[style*="overflow-x:auto"] { max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+        table { max-width:100%; }
+        .sheet-table { min-width:980px; }
+        .hall-block { max-width:100%; overflow-x:auto; }
+        .certs-grid { min-width:0; }
+        .cert { min-width:0; overflow-wrap:anywhere; }
+        .cert table { table-layout:fixed; }
+        .cert th, .cert td { overflow-wrap:anywhere; }
+        .tickets-grid, .desk-labels-grid { min-width:0; }
+        @media screen and (max-width: 600px) {
+            body { padding:5px; }
+            .header { padding:14px 9px; }
+            .header h1 { font-size:21px; }
+            .card { padding:10px; }
+            .tab-btn { flex:1 1 calc(50% - 5px); font-size:11px; padding:9px 3px; }
+            .btn-action { flex:1 1 100%; font-size:13px; padding:10px 7px; }
+            input, select, textarea { font-size:14px; }
+            .certs-grid { grid-template-columns:1fr; }
+            .sheet-header { gap:6px; flex-wrap:wrap; }
+            .sheet-header > * { min-width:0; }
+        }
+
+        @media screen and (min-width: 601px) and (max-width: 900px) {
+            .certs-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+            .tab-btn { flex:1 1 145px; }
+        }
+
+        @media screen and (max-width: 600px) {
+            .certs-grid { grid-template-columns: 1fr; }
+            .tickets-grid { grid-template-columns: repeat(2, 1fr); }
+            .desk-labels-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 5mm;
+        }
+
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print { display: none !important; }
+            body { background: #fff; padding: 0; margin: 0; }
+            .card { box-shadow: none; padding: 0; margin: 0; border: none; }
+            .certs-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 4mm !important;
+                align-items: start !important;
+            }
+            .cert {
+                height: auto !important;
+                padding: 3mm !important;
+                border: 1.5px solid #1a365d !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+            .tickets-grid {
+                display: grid !important;
+                grid-template-columns: repeat(4, 1fr) !important;
+                gap: 2mm !important;
+            }
+            .ticket {
+                height: 3.35cm !important;
+            }
+            .desk-labels-grid {
+                display: grid !important;
+                grid-template-columns: repeat(3, 1fr) !important;
+                gap: 3mm !important;
+            }
+            .desk-label {
+                height: 53mm !important;
+            }
+            .sheet-table th, .sheet-table td {
+                font-size: 9px !important;
+                padding: 2px 1px !important;
+            }
+            .hall-block {
+                page-break-after: always;
+                break-after: page;
+            }
+            .hall-block:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header no-print">
+    <h1>تطبيق الكنترول</h1>
+    <p>nag3mad</p>
+    <div style="font-size:12px;line-height:1.7;margin-top:8px;max-width:900px;margin-inline:auto">كنترول متكامل من المتصفح: من استيراد الطلاب إلى روابط النتائج. يجمع تنظيم الطلاب والقاعات، أرقام الجلوس، الرصد، الشهادات والمطبوعات في صفحة واحدة، مع حفظ البيانات محلياً دون برامج تثبيت.</div>
+</div>
+
+<div class="tabs no-print">
+    <button class="tab-btn active" onclick="showTab('tab1', this)">1. الطلاب والقاعات</button>
+    <button class="tab-btn" onclick="showTab('tab7', this)">2. ملصقات الطاولات</button>
+    <button class="tab-btn" onclick="showTab('tab2', this)">3. رصد الدرجات</button>
+    <button class="tab-btn" onclick="showTab('tab3', this)">4. قصاصات السري</button>
+    <button class="tab-btn" onclick="showTab('tab5', this)">5. شيت الكنترول</button>
+    <button class="tab-btn" onclick="showTab('tab6', this)">6. ترتيب الأوائل</button>
+    <button class="tab-btn" onclick="showTab('tab4', this)">7. الشهادات</button>
+    <button class="tab-btn" onclick="showTab('tab8', this)">8. إدارة الملاحظين</button>
+    <button class="tab-btn" onclick="showTab('tab9', this)">9. جدول الاختبارات</button>
+    <button class="tab-btn" onclick="showTab('tab10', this)">10. حضور اللجان</button>
+    <button class="tab-btn" onclick="showTab('tab11', this)">11. الرصد السري</button>
+    <button class="tab-btn" onclick="showTab('tab12', this)">12. النسخ المشفّر</button>
+</div>
+
+<!-- 1. إدارة الطلاب وتوزيع القاعات -->
+<div id="tab1" class="section">
+    <div class="card no-print">
+        <h4>بيانات الطلاب</h4>
+        <select id="stGrade">
+            <option>السابع الأساسي</option>
+            <option>الثامن الأساسي</option>
+            <option>التاسع الأساسي</option>
+            <option>الأول الثانوي</option>
+            <option>الثاني الثانوي (علمي)</option>
+            <option>الثالث الثانوي (علمي)</option>
+        </select>
+        <input type="text" id="stName" placeholder="اسم الطالب الرباعي">
+        
+        <div class="btn-row">
+            <button class="btn-action" onclick="addStudent()">+ إضافة الطالب</button>
+            <button class="btn-action btn-blue" onclick="toggleBulkBox()">📄 رفع كشف الطلاب</button>
+        </div>
+
+        <div id="bulkUploadBox" class="upload-box hidden">
+            <h5 style="margin:0 0 8px 0; color:#1a365d;">رفع كشف الطلاب للصف المحدد أعلاه:</h5>
+            <label style="font-size:12px; color:#4a5568; display:block;">1. اختر ملف نصي أو إكسل (CSV / TXT):</label>
+            <input type="file" id="rosterFile" accept=".csv,.txt" onchange="handleRosterFile(event)">
+            
+            <label style="font-size:12px; color:#4a5568; display:block; margin-top:8px;">2. أو الصق قائمة الأسماء هنا (كل اسم في سطر):</label>
+            <textarea id="bulkNamesText" rows="4" placeholder="أحمد محمد علي صالح&#10;سالم عبدالله عمر سعيد&#10;..."></textarea>
+            <button class="btn-action btn-green btn-full" onclick="addBulkNamesFromText()">اعتماد وإضافة القائمة</button>
+        </div>
+    </div>
+
+    <div class="card no-print">
+        <h4>توزيع القاعات (دمج الفصول بالتناوب منعاً للغش)</h4>
+        <input type="number" id="hallCap" value="25" placeholder="سعة القاعة الواحدة (مثلاً 25)">
+        <button class="btn-action btn-green btn-full" onclick="distributeControl()">أبجدة كل فصل + توزيع القاعات المختلطة وأرقام الجلوس (من 1)</button>
+        <button class="btn-action btn-print btn-full" onclick="window.print()">طباعة كشوف المناداة (PDF)</button>
+    </div>
+
+    <div class="card no-print">
+        <h4>النسخ الاحتياطي للبيانات</h4>
+        <button class="btn-action btn-backup btn-full" onclick="exportBackup()">حفظ نسخة احتياطية من البيانات</button>
+        <label style="display:block; margin-top:10px; font-size:13px;">استعادة نسخة احتياطية:</label>
+        <input type="file" id="importFile" accept=".json" onchange="importBackup(event)">
+    </div>
+
+    <div class="card">
+        <div class="no-print" style="margin-bottom:10px;">
+            <label style="font-weight:bold; font-size:13px;">طريقة عرض كشوف المناداة والطلاب:</label>
+            <select id="viewModeSelect" onchange="toggleFilterDropdowns(); renderStudents();">
+                <option value="BY_HALL">عرض وطباعة كشوف المناداة حسب القاعات (متسلسل من 1)</option>
+                <option value="BY_GRADE">عرض وطباعة كشف الطلاب حسب الصف الدراسي</option>
+            </select>
+
+            <div id="hallFilterWrapper" style="margin-top:6px;">
+                <select id="hallListFilter" onchange="renderStudents()">
+                    <option value="ALL">جميع القاعات (كل قاعة في صفحة مستقلة عند الطباعة)</option>
+                </select>
+            </div>
+
+            <div id="gradeFilterWrapper" class="hidden" style="margin-top:6px;">
+                <select id="studentListFilter" onchange="renderStudents()">
+                    <option value="ALL">جميع الصفوف</option>
+                    <option>السابع الأساسي</option>
+                    <option>الثامن الأساسي</option>
+                    <option>التاسع الأساسي</option>
+                    <option>الأول الثانوي</option>
+                    <option>الثاني الثانوي (علمي)</option>
+                    <option>الثالث الثانوي (علمي)</option>
+                </select>
+            </div>
+        </div>
+        <div id="studentsDisplayArea"></div>
+    </div>
+</div>
+
+<!-- 2. ملصقات الطاولات (الستيكرات) -->
+<div id="tab7" class="section hidden">
+    <div class="card no-print">
+        <h4>ملصقات طاولات الامتحان (تُثبّت على مقعد كل طالب)</h4>
+        <select id="deskHallFilter" onchange="renderDeskLabels()">
+            <option value="ALL">جميع القاعات (مرتبة حسب أرقام الجلوس)</option>
+        </select>
+        <button class="btn-action btn-print btn-full" onclick="window.print()">طباعة ملصقات الطاولات (15 ملصق في ورقة A4)</button>
+    </div>
+    <div id="deskLabelsArea" class="desk-labels-grid"></div>
+</div>
+
+<!-- 3. رصد الدرجات -->
+<div id="tab2" class="section hidden">
+    <div class="card no-print">
+        <h4>رصد درجات الطلاب</h4>
+        <select id="gradeSelect" onchange="updateSubjectsDropdown(); renderGrades();">
+            <option>السابع الأساسي</option>
+            <option>الثامن الأساسي</option>
+            <option>التاسع الأساسي</option>
+            <option>الأول الثانوي</option>
+            <option>الثاني الثانوي (علمي)</option>
+            <option>الثالث الثانوي (علمي)</option>
+        </select>
+        <select id="termSelect" onchange="renderGrades()">
+            <option value="t1">نصف العام</option>
+            <option value="t2">آخر العام</option>
+        </select>
+        <select id="subjectSelect" onchange="renderGrades()"></select>
+    </div>
+
+    <div class="card">
+        <div style="overflow-x:auto;">
+            <table>
+                <thead><tr><th>السري</th><th>جلوس</th><th>الاسم</th><th>أعمال (20)</th><th>اختبار (30)</th><th>المجموع</th></tr></thead>
+                <tbody id="gradesBody"></tbody>
+            </table>
+        </div>
+        <button class="btn-action btn-green btn-full no-print" onclick="saveGrades()">حفظ الدرجات في الهاتف</button>
+    </div>
+</div>
+
+<!-- 4. قصاصات الأرقام السرية (شبكة 4×8 أفقياً) -->
+<div id="tab3" class="section hidden">
+    <div class="card no-print">
+        <h4>طباعة قصاصات الأرقام السرية (شبكة 4×8 أفقياً على A4)</h4>
+        <select id="secretGradeFilter" onchange="renderSecrets()">
+            <option value="ALL">جميع الصفوف (مرتبة حسب القاعات وأرقام الجلوس)</option>
+            <option>السابع الأساسي</option>
+            <option>الثامن الأساسي</option>
+            <option>التاسع الأساسي</option>
+            <option>الأول الثانوي</option>
+            <option>الثاني الثانوي (علمي)</option>
+            <option>الثالث الثانوي (علمي)</option>
+        </select>
+        <select id="secretTerm" onchange="renderSecrets()">
+            <option value="sec1">قصاصات نصف العام</option>
+            <option value="sec2">قصاصات آخر العام</option>
+        </select>
+        <button class="btn-action btn-print btn-full" onclick="window.print()">طباعة القصاصات (32 ملصق في الصفحة)</button>
+    </div>
+    <div id="ticketsArea" class="tickets-grid"></div>
+</div>
+
+<!-- 5. شيت الكنترول العام -->
+<div id="tab5" class="section hidden">
+    <div class="card no-print">
+        <h4>شيت الكنترول العام (كشف الرصد والنتائج المجمّع)</h4>
+        <select id="sheetGrade" onchange="renderControlSheet()">
+            <option>السابع الأساسي</option>
+            <option>الثامن الأساسي</option>
+            <option>التاسع الأساسي</option>
+            <option>الأول الثانوي</option>
+            <option>الثاني الثانوي (علمي)</option>
+            <option>الثالث الثانوي (علمي)</option>
+        </select>
+        <select id="sheetTerm" onchange="renderControlSheet()">
+            <option value="ALL">شيت العام الكامل (نصف العام + آخر العام + المحصلة)</option>
+            <option value="t1">شيت نصف العام فقط (من 50)</option>
+            <option value="t2">شيت آخر العام فقط (من 50)</option>
+        </select>
+        <button class="btn-action btn-print btn-full" onclick="window.print()">طباعة شيت الكنترول (PDF)</button>
+    </div>
+
+    <div class="card" id="controlSheetArea"></div>
+</div>
+
+<!-- 6. ترتيب الأوائل -->
+<div id="tab6" class="section hidden">
+    <div class="card no-print">
+        <h4>لوحة ترتيب الطلاب الأوائل</h4>
+        <select id="topGrade" onchange="renderTopStudents()">
+            <option>السابع الأساسي</option>
+            <option>الثامن الأساسي</option>
+            <option>التاسع الأساسي</option>
+            <option>الأول الثانوي</option>
+            <option>الثاني الثانوي (علمي)</option>
+            <option>الثالث الثانوي (علمي)</option>
+        </select>
+        <select id="topTerm" onchange="renderTopStudents()">
+            <option value="ALL">أوائل العام الدراسي (المحصلة النهائية)</option>
+            <option value="t1">أوائل نصف العام</option>
+            <option value="t2">أوائل آخر العام</option>
+        </select>
+        <select id="topLimit" onchange="renderTopStudents()">
+            <option value="10">عرض العشرة الأوائل (10)</option>
+            <option value="5">عرض الخمسة الأوائل (5)</option>
+            <option value="3">عرض الثلاثة الأوائل (3)</option>
+            <option value="999">ترتيب جميع طلاب الصف</option>
+        </select>
+        <button class="btn-action btn-print btn-full" onclick="window.print()">طباعة كشف الأوائل (PDF)</button>
+    </div>
+
+    <div class="card" id="topStudentsArea"></div>
+</div>
+
+<!-- 7. الشهادات والنتائج -->
+<div id="tab4" class="section hidden">
+    <div class="card no-print">
+        <h4>إعدادات الترويسة الرسمية وطباعة الشهادات</h4>
+        <input type="text" id="directorateInput" placeholder="اسم المديرية" oninput="saveSchoolSettings()">
+        <input type="text" id="schoolNameInput" placeholder="اكتب اسم المدرسة هنا..." oninput="saveSchoolSettings()">
+        <label style="display:block; margin-top:8px; font-size:13px;">رفع شعار المدرسة (صورة):</label>
+        <input type="file" id="schoolLogoInput" accept="image/*" onchange="uploadSchoolLogo(event)">
+        <hr style="margin:15px 0; border-top:1px solid #e2e8f0;">
+        <select id="certGrade" onchange="renderCerts()">
+            <option>السابع الأساسي</option>
+            <option>الثامن الأساسي</option>
+            <option>التاسع الأساسي</option>
+            <option>الأول الثانوي</option>
+            <option>الثاني الثانوي (علمي)</option>
+            <option>الثالث الثانوي (علمي)</option>
+        </select>
+        <button class="btn-action btn-print btn-full" onclick="window.print()">طباعة الشهادات (مطابقة للمعاينة 100%)</button>
+    </div>
+    <div id="certsArea" class="certs-grid"></div>
+</div>
+
+
+<!-- إدارة الملاحظين وتوزيعهم -->
+<div id="tab8" class="section hidden">
+ <div class="card no-print"><h4>إدارة الملاحظين وتوزيعهم على القاعات</h4>
+  <input id="staffName" placeholder="اسم الملاحظ">
+  <input id="staffPhone" placeholder="رقم التواصل (اختياري)" inputmode="tel">
+  <button class="btn-action btn-green btn-full" onclick="addStaffMember()">إضافة الملاحظ</button>
+  <div class="btn-row"><button class="btn-action btn-blue" onclick="autoAssignStaff()">توزيع تلقائي</button><button class="btn-action" onclick="printStaffAssignments()">طباعة كشف التوزيع</button></div>
+  <p class="muted">يمكن تغيير القاعة يدوياً من الجدول، أو ترك التوزيع التلقائي يوزع الملاحظين بالتساوي على القاعات.</p>
+ </div><div class="card"><div id="staffArea"></div></div>
+</div>
+<!-- جدول سير الاختبارات -->
+<div id="tab9" class="section hidden"><div class="card no-print"><h4>إعداد جدول سير الاختبارات</h4>
+ <select id="examGrade" onchange="updateExamSubjects()"></select><select id="examSubject"></select>
+ <input id="examDate" type="date"><input id="examTime" placeholder="وقت الاختبار مثال: 8:00 - 10:00">
+ <input id="examNotes" placeholder="ملاحظات (اختياري)">
+ <button class="btn-action btn-green btn-full" onclick="addExamSchedule()">إضافة موعد الاختبار</button>
+ <button class="btn-action btn-print btn-full" onclick="printExamSchedule()">طباعة جدول الاختبارات</button>
+ </div><div class="card"><div id="examScheduleArea"></div></div></div>
+<!-- متابعة حضور اللجان -->
+<div id="tab10" class="section hidden"><div class="card no-print"><h4>حضور الملاحظين ومحاضر اللجان</h4>
+ <input id="committeeDate" type="date" onchange="renderCommitteeAttendance();renderStudentAttendance()"><select id="committeeHall" onchange="renderCommitteeAttendance();renderStudentAttendance()"></select>
+ <button class="btn-action btn-blue btn-full" onclick="renderCommitteeAttendance()">عرض سجل الحضور</button>
+ <button class="btn-action btn-print btn-full" onclick="printCommitteeMinutes('محضر فتح اللجنة')">طباعة محضر فتح اللجنة</button>
+ <button class="btn-action btn-print btn-full" onclick="printCommitteeMinutes('محضر غلق اللجنة')">طباعة محضر غلق اللجنة</button>
+ <button class="btn-action btn-print btn-full" onclick="printCommitteeMinutes('محضر فتح مظاريف الأسئلة')">محضر فتح مظاريف الأسئلة</button>
+ </div><div class="card"><div id="committeeAttendanceArea"></div></div>
+ <div class="card no-print"><h4>حضور وغياب الطلاب في القاعة</h4><button class="btn-action btn-blue btn-full" onclick="renderStudentAttendance()">تحميل كشف الطلاب</button><button class="btn-action btn-print btn-full" onclick="printStudentAttendance(false)">طباعة كشف الحضور والغياب</button><button class="btn-action btn-print btn-full" onclick="printStudentAttendance(true)">طباعة إشعارات الغياب</button></div><div class="card"><div id="studentAttendanceArea"></div></div></div>
+<!-- بوابة الرصد السري -->
+<div id="tab11" class="section hidden"><div class="card no-print"><h4>رصد درجات الطالب بالرقم السري أو الاسم</h4>
+ <select id="secretGrade"></select><select id="secretGradeTerm"><option value="t1">نصف العام</option><option value="t2">آخر العام</option></select>
+ <input id="secretLookup" placeholder="أدخل الرقم السري أو اسم الطالب">
+ <button class="btn-action btn-blue btn-full" onclick="lookupSecretStudent()">التحقق من الطالب</button>
+ <div id="secretGradeEntry"></div>
+ </div></div>
+<!-- النسخ الاحتياطي المشفر -->
+<div id="tab12" class="section hidden"><div class="card"><h4>نسخ احتياطي مشفّر بكلمة مرور</h4>
+ <p>يُشفّر ملف النسخة الاحتياطية على جهازك قبل تنزيله. احتفظ بكلمة المرور؛ لا يمكن استعادة الملف بدونها.</p>
+ <input id="backupPassword" type="password" placeholder="كلمة مرور قوية (8 أحرف على الأقل)" autocomplete="new-password">
+ <button class="btn-action btn-backup btn-full" onclick="exportEncryptedBackup()">إنشاء نسخة احتياطية مشفّرة</button>
+ <hr><label>استعادة نسخة مشفّرة:</label><input id="encryptedBackupFile" type="file" accept=".enc,.json,application/octet-stream">
+ <button class="btn-action btn-green btn-full" onclick="importEncryptedBackup()">فك التشفير واستعادة البيانات</button>
+ <p class="muted">تظل النسخة المحلية العادية متاحة من تبويب الطلاب والقاعات. يُفضّل الاحتفاظ بنسختين في مكانين منفصلين.</p>
+ </div></div>
+
+<script>
+    const GRADE_ORDER = [
+        "السابع الأساسي",
+        "الثامن الأساسي",
+        "التاسع الأساسي",
+        "الأول الثانوي",
+        "الثاني الثانوي (علمي)",
+        "الثالث الثانوي (علمي)"
+    ];
+
+    const BASIC_SUBJECTS = ["القرآن الكريم وعلومه", "التربية الإسلامية", "اللغة العربية", "اللغة الإنجليزية", "الرياضيات", "العلوم", "الاجتماعيات"];
+    const FIRST_SECONDARY_SUBJECTS = ["القرآن الكريم وعلومه", "التربية الإسلامية", "اللغة العربية", "اللغة الإنجليزية", "الرياضيات", "الفيزياء", "الكيمياء", "الأحياء", "التاريخ", "الجغرافيا", "المجتمع اليمني"];
+    const SCIENCE_SUBJECTS = ["القرآن الكريم وعلومه", "التربية الإسلامية", "اللغة العربية", "اللغة الإنجليزية", "الرياضيات", "الفيزياء", "الكيمياء", "الأحياء"];
+
+    function getSubjectsForGrade(grade) {
+        if (grade === "الأول الثانوي") return FIRST_SECONDARY_SUBJECTS;
+        if (grade === "الثاني الثانوي (علمي)" || grade === "الثالث الثانوي (علمي)") return SCIENCE_SUBJECTS;
+        return BASIC_SUBJECTS;
+    }
+
+    function getGradeLabel(percent) {
+        const p = Number(percent) || 0;
+        if (p >= 90) return "ممتاز";
+        if (p >= 80) return "جيد جداً";
+        if (p >= 65) return "جيد";
+        if (p >= 50) return "مقبول";
+        return "راسب";
+    }
+
+    let db = JSON.parse(localStorage.getItem('schoolControlDB_v2')) || { 
+        students: [], 
+        grades: {}, 
+        directorate: "",
+        schoolName: "", 
+        schoolLogo: "",
+        staff: [], schedules: [], committeeAttendance: {}, studentAttendance: {}
+    };
+    db.staff = db.staff || []; db.schedules = db.schedules || []; db.committeeAttendance = db.committeeAttendance || {}; db.studentAttendance = db.studentAttendance || {};
+
+    function saveDB() {
+        localStorage.setItem('schoolControlDB_v2', JSON.stringify(db));
+    }
+
+    function toggleBulkBox() {
+        document.getElementById('bulkUploadBox').classList.toggle('hidden');
+    }
+
+    function toggleFilterDropdowns() {
+        const mode = document.getElementById('viewModeSelect').value;
+        if (mode === 'BY_HALL') {
+            document.getElementById('hallFilterWrapper').classList.remove('hidden');
+            document.getElementById('gradeFilterWrapper').classList.add('hidden');
+        } else {
+            document.getElementById('hallFilterWrapper').classList.add('hidden');
+            document.getElementById('gradeFilterWrapper').classList.remove('hidden');
+        }
+    }
+
+    function handleRosterFile(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const lines = e.target.result.split(/\r?\n/);
+            const defaultGrade = document.getElementById('stGrade').value;
+            let count = 0;
+            lines.forEach((line, idx) => {
+                const cleanLine = line.trim();
+                if (!cleanLine) return;
+                const parts = cleanLine.split(/[,;\t]/);
+                const name = parts[0].trim();
+                if (name && name !== "الاسم" && name !== "اسم الطالب") {
+                    const grade = (parts[1] && parts[1].trim()) ? parts[1].trim() : defaultGrade;
+                    db.students.push({ id: Date.now() + idx, name, grade, seat: '-', hall: '-', sec1: '-', sec2: '-' });
+                    count++;
+                }
+            });
+            saveDB();
+            renderStudents();
+            event.target.value = '';
+            document.getElementById('bulkUploadBox').classList.add('hidden');
+            alert(`تم رفع وإضافة ${count} طالب بنجاح!`);
+        };
+        reader.readAsText(file, 'UTF-8');
+    }
+
+    function addBulkNamesFromText() {
+        const text = document.getElementById('bulkNamesText').value;
+        const lines = text.split(/\r?\n/);
+        const grade = document.getElementById('stGrade').value;
+        let count = 0;
+        lines.forEach((line, idx) => {
+            const name = line.trim();
+            if (name) {
+                db.students.push({ id: Date.now() + idx, name, grade, seat: '-', hall: '-', sec1: '-', sec2: '-' });
+                count++;
+            }
+        });
+        if (count === 0) return alert("يرجى لصق أسماء الطلاب أولاً");
+        document.getElementById('bulkNamesText').value = '';
+        saveDB();
+        renderStudents();
+        document.getElementById('bulkUploadBox').classList.add('hidden');
+        alert(`تمت إضافة ${count} طالب بنجاح!`);
+    }
+
+    function saveSchoolSettings() {
+        db.directorate = document.getElementById('directorateInput').value;
+        db.schoolName = document.getElementById('schoolNameInput').value;
+        saveDB();
+        renderCerts();
+    }
+
+    function uploadSchoolLogo(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) return alert('اختر ملف صورة صالحاً.');
+        if (file.size > 1024 * 1024) return alert('حجم الشعار يجب ألا يتجاوز 1 ميجابايت.');
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            db.schoolLogo = e.target.result;
+            saveDB();
+            renderCerts();
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function updateSubjectsDropdown() {
+        const grade = document.getElementById('gradeSelect').value;
+        const subs = getSubjectsForGrade(grade);
+        const subSelect = document.getElementById('subjectSelect');
+        subSelect.innerHTML = subs.map(s => `<option value="${s}">${s}</option>`).join('');
+    }
+
+    function showTab(tabId, btn) {
+        document.querySelectorAll('.section').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.remove('hidden');
+        btn.classList.add('active');
+        if(tabId === 'tab1') renderStudents();
+        if(tabId === 'tab7') renderDeskLabels();
+        if(tabId === 'tab2') { updateSubjectsDropdown(); renderGrades(); }
+        if(tabId === 'tab3') renderSecrets();
+        if(tabId === 'tab5') renderControlSheet();
+        if(tabId === 'tab6') renderTopStudents();
+        if(tabId === 'tab4') {
+            document.getElementById('directorateInput').value = db.directorate || "";
+            document.getElementById('schoolNameInput').value = db.schoolName || "";
+            renderCerts();
+        }
+        if(tabId === 'tab8') renderStaff();
+        if(tabId === 'tab9') initExamSchedule();
+        if(tabId === 'tab10') { initCommitteeAttendance(); renderStudentAttendance(); }
+        if(tabId === 'tab11') initSecretGradeEntry();
+    }
+
+    function addStudent() {
+        const name = document.getElementById('stName').value.trim();
+        const grade = document.getElementById('stGrade').value;
+        if(!name) return alert("يرجى كتابة اسم الطالب");
+        db.students.push({ id: Date.now(), name, grade, seat: '-', hall: '-', sec1: '-', sec2: '-' });
+        document.getElementById('stName').value = '';
+        saveDB(); renderStudents();
+    }
+
+    function deleteStudent(id) {
+        if(confirm("هل تريد حذف هذا الطالب؟")) {
+            db.students = db.students.filter(s => s.id !== id);
+            saveDB(); renderStudents();
+        }
+    }
+
+    function distributeControl() {
+        if (db.students.length === 0) return alert("لا يوجد طلاب لتوزيعهم!");
+        const cap = parseInt(document.getElementById('hallCap').value) || 25;
+
+        let gradeBuckets = {};
+        GRADE_ORDER.forEach(g => gradeBuckets[g] = []);
+        db.students.forEach(s => {
+            if (!gradeBuckets[s.grade]) gradeBuckets[s.grade] = [];
+            gradeBuckets[s.grade].push(s);
+        });
+
+        Object.keys(gradeBuckets).forEach(g => {
+            gradeBuckets[g].sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+        });
+
+        let interleaved = [];
+        let activeGrades = GRADE_ORDER.filter(g => gradeBuckets[g] && gradeBuckets[g].length > 0);
+        Object.keys(gradeBuckets).forEach(g => {
+            if (!activeGrades.includes(g) && gradeBuckets[g].length > 0) activeGrades.push(g);
+        });
+
+        let hasMore = true;
+        let indexInBucket = 0;
+        while (hasMore) {
+            hasMore = false;
+            for (let g of activeGrades) {
+                if (indexInBucket < gradeBuckets[g].length) {
+                    interleaved.push(gradeBuckets[g][indexInBucket]);
+                    hasMore = true;
+                }
+            }
+            indexInBucket++;
+        }
+
+        let usedSecs = new Set();
+        const getRand = (min, max) => {
+            let n;
+            do {
+                n = Math.floor(Math.random() * (max - min + 1)) + min;
+            } while (usedSecs.has(n));
+            usedSecs.add(n);
+            return n;
+        };
+
+        interleaved.forEach((s, i) => {
+            s.seat = i + 1;
+            s.hall = Math.floor(i / cap) + 1;
+            if (s.sec1 === '-' || !s.sec1) s.sec1 = getRand(10000, 49999);
+            if (s.sec2 === '-' || !s.sec2) s.sec2 = getRand(50000, 99999);
+        });
+
+        db.students = interleaved;
+        saveDB();
+        updateHallFilterOptions();
+        renderStudents();
+        alert(`تم أبجدة الفصول ودمج الطلاب بالتناوب في ${Math.ceil(interleaved.length / cap)} قاعة، مع ترقيم الجلوس من 1 إلى ${interleaved.length} بنجاح!`);
+    }
+
+    function updateHallFilterOptions() {
+        const halls = [...new Set(db.students.map(s => s.hall).filter(h => h !== '-' && h !== undefined))].sort((a, b) => a - b);
+        
+        ['hallListFilter', 'deskHallFilter'].forEach(selectId => {
+            const sel = document.getElementById(selectId);
+            if (!sel) return;
+            const currentVal = sel.value;
+            sel.innerHTML = `<option value="ALL">جميع القاعات (${halls.length} قاعة)</option>` +
+                halls.map(h => `<option value="${h}">القاعة رقم (${h})</option>`).join('');
+            if ([...sel.options].some(o => o.value === currentVal)) {
+                sel.value = currentVal;
+            }
+        });
+    }
+
+    function renderDeskLabels() {
+        updateHallFilterOptions();
+        const hallFilter = document.getElementById('deskHallFilter').value;
+        const area = document.getElementById('deskLabelsArea');
+        const schoolTitle = db.schoolName ? db.schoolName : "تطبيق الكنترول";
+
+        let list = [...db.students].filter(s => s.seat !== '-');
+        if (hallFilter !== 'ALL') {
+            list = list.filter(s => String(s.hall) === String(hallFilter));
+        }
+        list.sort((a, b) => Number(a.seat) - Number(b.seat));
+
+        if (list.length === 0) {
+            area.innerHTML = `<p style="text-align:center; color:#666; grid-column: 1 / -1;">يرجى توزيع القاعات وأرقام الجلوس أولاً لتظهر ملصقات الطاولات.</p>`;
+            return;
+        }
+
+        area.innerHTML = list.map(s => `
+            <div class="desk-label">
+                <div class="desk-top">
+                    <span>${schoolTitle}</span>
+                    <span>قاعة: (${s.hall})</span>
+                </div>
+                <div class="desk-seat-box">
+                    <span class="desk-seat-label">رقم الجلوس</span>
+                    <span class="desk-seat-num">${s.seat}</span>
+                </div>
+                <div class="desk-name">${s.name}</div>
+                <div class="desk-grade">${s.grade}</div>
+            </div>
+        `).join('');
+    }
+
+    function renderStudents() {
+        updateHallFilterOptions();
+        const mode = document.getElementById('viewModeSelect').value;
+        const area = document.getElementById('studentsDisplayArea');
+
+        if (db.students.length === 0) {
+            area.innerHTML = `<p style="text-align:center; color:#666;">لا يوجد طلاب مسجلون حالياً.</p>`;
+            return;
+        }
+
+        if (mode === 'BY_HALL') {
+            const hallFilter = document.getElementById('hallListFilter').value;
+            const sortedStudents = [...db.students].sort((a, b) => (Number(a.seat) || 999999) - (Number(b.seat) || 999999));
+            
+            let hallGroups = {};
+            sortedStudents.forEach(s => {
+                const hKey = s.hall === '-' ? 'غير موزعين' : s.hall;
+                if (hallFilter !== 'ALL' && String(hKey) !== String(hallFilter)) return;
+                if (!hallGroups[hKey]) hallGroups[hKey] = [];
+                hallGroups[hKey].push(s);
+            });
+
+            const hallKeys = Object.keys(hallGroups).sort((a, b) => Number(a) - Number(b));
+            if (hallKeys.length === 0) {
+                area.innerHTML = `<p style="text-align:center; color:#666;">يرجى الضغط على زر توزيع القاعات أولاً.</p>`;
+                return;
+            }
+
+            area.innerHTML = hallKeys.map(h => {
+                const list = hallGroups[h];
+                const firstSeat = list[0].seat;
+                const lastSeat = list[list.length - 1].seat;
+                const rows = list.map((s, idx) => `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td><b style="font-size:14px;">${s.seat}</b></td>
+                        <td style="text-align:right; font-weight:bold;">${s.name}</td>
+                        <td>${s.grade}</td>
+                        <td class="no-print" style="color:red;">${s.sec1}</td>
+                        <td class="no-print" style="color:blue;">${s.sec2}</td>
+                        <td></td>
+                        <td class="no-print"><button onclick="deleteStudent(${s.id})" style="background:red;color:#fff;border:none;padding:3px 7px;border-radius:4px;">X</button></td>
+                    </tr>
+                `).join('');
+
+                return `
+                    <div class="hall-block">
+                        <div class="hall-title">
+                            <span>كشف مناداة القاعة رقم: (${h})</span>
+                            <span>أرقام الجلوس: من (${firstSeat}) إلى (${lastSeat})</span>
+                            <span>العدد: (${list.length})</span>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width:35px;">م</th>
+                                    <th style="width:65px;">رقم الجلوس</th>
+                                    <th>اسم الطالب الرباعي</th>
+                                    <th>الصف الدراسي</th>
+                                    <th class="no-print">سري ف1</th>
+                                    <th class="no-print">سري ف2</th>
+                                    <th style="width:90px;">التوقيع / الحضور</th>
+                                    <th class="no-print" style="width:40px;">حذف</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    </div>
+                `;
+            }).join('');
+
+        } else {
+            const filter = document.getElementById('studentListFilter').value;
+            const titleText = filter === 'ALL' ? 'كشف جميع طلاب المدرسة' : `كشف طلاب صف: ${filter} (مرتب أبجدياً)`;
+            let filteredList = filter === 'ALL' ? [...db.students] : db.students.filter(s => s.grade === filter);
+            filteredList.sort((a, b) => a.grade.localeCompare(b.grade) || a.name.localeCompare(b.name, 'ar'));
+
+            const rows = filteredList.map((s, idx) => `
+                <tr>
+                    <td>${idx + 1}</td>
+                    <td><b>${s.seat}</b></td>
+                    <td style="text-align:right;">${s.name}</td>
+                    <td>${s.grade}</td>
+                    <td><b>${s.hall}</b></td>
+                    <td style="color:red;">${s.sec1}</td>
+                    <td style="color:blue;">${s.sec2}</td>
+                    <td class="no-print"><button onclick="deleteStudent(${s.id})" style="background:red;color:#fff;border:none;padding:4px 8px;border-radius:4px;">X</button></td>
+                </tr>
+            `).join('');
+
+            area.innerHTML = `
+                <h4>${titleText}</h4>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead><tr><th>م</th><th>جلوس</th><th>الاسم</th><th>الصف</th><th>قاعة</th><th>سري ف1</th><th>سري ف2</th><th class="no-print">حذف</th></tr></thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>
+            `;
+        }
+    }
+
+    function renderGrades() {
+        const grade = document.getElementById('gradeSelect').value;
+        const term = document.getElementById('termSelect').value;
+        const sub = document.getElementById('subjectSelect').value;
+        const filtered = db.students.filter(s => s.grade === grade).sort((a, b) => (Number(a.seat) || 0) - (Number(b.seat) || 0));
+        const tbody = document.getElementById('gradesBody');
+        tbody.innerHTML = filtered.map(s => {
+            const key = `${s.id}_${term}_${sub}`;
+            const g = db.grades[key] || { cw: 0, fe: 0 };
+            const sec = term === 't1' ? s.sec1 : s.sec2;
+            return `<tr>
+                <td style="color:red;font-weight:bold;">${sec}</td>
+                <td><b>${s.seat}</b></td>
+                <td style="text-align:right;">${s.name}</td>
+                <td><input type="number" id="cw_${s.id}" value="${g.cw}" min="0" max="20" step="0.5" style="width:65px;padding:6px;"></td>
+                <td><input type="number" id="fe_${s.id}" value="${g.fe}" min="0" max="30" step="0.5" style="width:65px;padding:6px;"></td>
+                <td><b>${Number(g.cw) + Number(g.fe)}</b></td>
+            </tr>`;
+        }).join('');
+    }
+
+    function saveGrades() {
+        const grade = document.getElementById('gradeSelect').value;
+        const term = document.getElementById('termSelect').value;
+        const sub = document.getElementById('subjectSelect').value;
+        db.students.filter(s => s.grade === grade).forEach(s => {
+            const cw = parseFloat(document.getElementById(`cw_${s.id}`).value) || 0;
+            const fe = parseFloat(document.getElementById(`fe_${s.id}`).value) || 0;
+            db.grades[`${s.id}_${term}_${sub}`] = { cw, fe };
+        });
+        saveDB(); renderGrades();
+        alert("تم حفظ الدرجات بنجاح!");
+    }
+
+    function renderSecrets() {
+        const type = document.getElementById('secretTerm').value;
+        const gradeFilter = document.getElementById('secretGradeFilter').value;
+        const area = document.getElementById('ticketsArea');
+        let list = gradeFilter === 'ALL' ? [...db.students] : db.students.filter(s => s.grade === gradeFilter);
+        list.sort((a, b) => (Number(a.seat) || 0) - (Number(b.seat) || 0));
+        
+        area.innerHTML = list.map(s => `
+            <div class="ticket">
+                <div><b>${s.grade}</b> | قاعة: <b>${s.hall}</b></div>
+                <div style="font-weight:bold; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${s.name}</div>
+                <div>جلوس: <b>${s.seat}</b></div>
+                <div class="ticket-secret">السري: ${s[type]}</div>
+            </div>`).join('');
+    }
+
+    function renderControlSheet() {
+        const grade = document.getElementById('sheetGrade').value;
+        const termMode = document.getElementById('sheetTerm').value;
+        const subs = getSubjectsForGrade(grade);
+        const filtered = db.students.filter(s => s.grade === grade).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+        const area = document.getElementById('controlSheetArea');
+        const schoolTitle = db.schoolName ? db.schoolName : "........................................";
+        const directorateTitle = db.directorate || "........................................";
+        const logoHtml = db.schoolLogo ? `<img src="${db.schoolLogo}" style="width:45px;height:45px;object-fit:contain;">` : ``;
+
+        let termLabel = "العام الدراسي الكامل (نصف العام وآخر العام)";
+        if (termMode === 't1') termLabel = "نصف العام الدراسي";
+        if (termMode === 't2') termLabel = "آخر العام الدراسي";
+
+        let thSubjects = "";
+        let thSubCols = "";
+        subs.forEach(sub => {
+            thSubjects += `<th colspan="3">${sub}</th>`;
+            if (termMode === 'ALL') {
+                thSubCols += `<th class="sub-col-head">ف1</th><th class="sub-col-head">ف2</th><th class="sub-col-head">مج</th>`;
+            } else {
+                thSubCols += `<th class="sub-col-head">أع</th><th class="sub-col-head">اخ</th><th class="sub-col-head">مج</th>`;
+            }
+        });
+
+        let rowsHtml = filtered.map((s, idx) => {
+            let grandSum = 0;
+            let failCount = 0;
+            let cells = "";
+
+            subs.forEach(sub => {
+                const g1 = db.grades[`${s.id}_t1_${sub}`] || { cw: 0, fe: 0 };
+                const g2 = db.grades[`${s.id}_t2_${sub}`] || { cw: 0, fe: 0 };
+                const t1 = Number(g1.cw) + Number(g1.fe);
+                const t2 = Number(g2.cw) + Number(g2.fe);
+
+                if (termMode === 'ALL') {
+                    const tot = t1 + t2;
+                    grandSum += tot;
+                    const isFail = tot < 50;
+                    if (isFail) failCount++;
+                    cells += `<td>${t1}</td><td>${t2}</td><td class="${isFail ? 'fail-mark' : ''}"><b>${tot}</b></td>`;
+                } else if (termMode === 't1') {
+                    grandSum += t1;
+                    const isFail = t1 < 25;
+                    if (isFail) failCount++;
+                    cells += `<td>${g1.cw}</td><td>${g1.fe}</td><td class="${isFail ? 'fail-mark' : ''}"><b>${t1}</b></td>`;
+                } else {
+                    grandSum += t2;
+                    const isFail = t2 < 25;
+                    if (isFail) failCount++;
+                    cells += `<td>${g2.cw}</td><td>${g2.fe}</td><td class="${isFail ? 'fail-mark' : ''}"><b>${t2}</b></td>`;
+                }
+            });
+
+            const maxScore = termMode === 'ALL' ? (subs.length * 100) : (subs.length * 50);
+            const perc = maxScore > 0 ? ((grandSum / maxScore) * 100).toFixed(1) : 0;
+            const statusText = failCount === 0 ? `<span class="pass-status">ناجح · ${getGradeLabel(perc)}</span>` : `<span class="fail-status">مكمل (${failCount}) · ${getGradeLabel(perc)}</span>`;
+
+            return `<tr>
+                <td>${idx + 1}</td>
+                <td><b>${s.seat}</b></td>
+                <td style="text-align:right; white-space:nowrap;">${s.name}</td>
+                ${cells}
+                <td><b>${grandSum}</b></td>
+                <td>${perc}%</td>
+                <td>${statusText}</td>
+            </tr>`;
+        }).join('');
+
+        area.innerHTML = `
+            <div class="sheet-header">
+                <div style="text-align:right; font-size:12px;">
+                    <div><b>المديرية:</b> ${directorateTitle}</div>
+                    <div><b>المدرسة:</b> ${schoolTitle}</div>
+                    <div><b>الصف الدراسي:</b> ${grade}</div>
+                </div>
+                <div style="text-align:center;">
+                    <h3 style="margin:0; color:#1a365d;">شيت الكنترول العام</h3>
+                    <small>${termLabel}</small><small style="display:block;margin-top:4px">التقديرات: ممتاز 90–100% · جيد جداً 80–89% · جيد 65–79% · مقبول 50–64% · راسب أقل من 50%</small>
+                </div>
+                <div>${logoHtml}</div>
+            </div>
+            <div style="overflow-x:auto;">
+                <table class="sheet-table">
+                    <thead>
+                        <tr>
+                            <th rowspan="2">م</th>
+                            <th rowspan="2">جلوس</th>
+                            <th rowspan="2">اسم الطالب</th>
+                            ${thSubjects}
+                            <th rowspan="2">المجموع</th>
+                            <th rowspan="2">النسبة</th>
+                            <th rowspan="2">النتيجة</th>
+                        </tr>
+                        <tr>${thSubCols}</tr>
+                    </thead>
+                    <tbody>
+                        ${rowsHtml || '<tr><td colspan="30">لا يوجد طلاب مسجلون في هذا الصف</td></tr>'}
+                    </tbody>
+                </table>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-top:20px; padding:0 20px; font-size:12px;">
+                <div><b>أعضاء الكنترول:</b> ..................................</div>
+                <div><b>رئيس الكنترول:</b> ..................................</div>
+                <div><b>مدير المدرسة:</b> ..................................</div>
+            </div>
+        `;
+    }
+
+    function renderTopStudents() {
+        const grade = document.getElementById('topGrade').value;
+        const termMode = document.getElementById('topTerm').value;
+        const limit = parseInt(document.getElementById('topLimit').value);
+        const subs = getSubjectsForGrade(grade);
+        const filtered = db.students.filter(s => s.grade === grade);
+        const area = document.getElementById('topStudentsArea');
+        const schoolTitle = db.schoolName ? db.schoolName : "........................................";
+        const directorateTitle = db.directorate || "........................................";
+        const logoHtml = db.schoolLogo ? `<img src="${db.schoolLogo}" style="width:45px;height:45px;object-fit:contain;">` : ``;
+
+        let termLabel = "للعام الدراسي الكامل";
+        if (termMode === 't1') termLabel = "لنصف العام الدراسي";
+        if (termMode === 't2') termLabel = "لآخر العام الدراسي";
+
+        let rankedList = filtered.map(s => {
+            let total = 0;
+            let failCount = 0;
+            subs.forEach(sub => {
+                const g1 = db.grades[`${s.id}_t1_${sub}`] || { cw: 0, fe: 0 };
+                const g2 = db.grades[`${s.id}_t2_${sub}`] || { cw: 0, fe: 0 };
+                const t1 = Number(g1.cw) + Number(g1.fe);
+                const t2 = Number(g2.cw) + Number(g2.fe);
+                if (termMode === 'ALL') {
+                    total += (t1 + t2);
+                    if ((t1 + t2) < 50) failCount++;
+                } else if (termMode === 't1') {
+                    total += t1;
+                    if (t1 < 25) failCount++;
+                } else {
+                    total += t2;
+                    if (t2 < 25) failCount++;
+                }
+            });
+            const maxScore = termMode === 'ALL' ? (subs.length * 100) : (subs.length * 50);
+            const perc = maxScore > 0 ? ((total / maxScore) * 100).toFixed(2) : 0;
+            return { ...s, total, maxScore, perc, failCount };
+        });
+
+        rankedList.sort((a, b) => b.total - a.total);
+        const topSliced = rankedList.slice(0, limit);
+
+        let currentRank = 1;
+        let rowsHtml = topSliced.map((st, idx) => {
+            if (idx > 0 && st.total < topSliced[idx - 1].total) {
+                currentRank = idx + 1;
+            }
+            let badgeClass = "rank-badge";
+            if (currentRank === 1) badgeClass += " rank-1";
+            else if (currentRank === 2) badgeClass += " rank-2";
+            else if (currentRank === 3) badgeClass += " rank-3";
+
+            const تقدير = getGradeLabel(st.perc);
+
+            return `<tr>
+                <td><span class="${badgeClass}">${currentRank}</span></td>
+                <td><b>${st.seat}</b></td>
+                <td style="text-align:right; font-weight:bold;">${st.name}</td>
+                <td><b>${st.total}</b> / ${st.maxScore}</td>
+                <td><b>${st.perc}%</b></td>
+                <td>${تقدير}</td>
+            </tr>`;
+        }).join('');
+
+        area.innerHTML = `
+            <div class="sheet-header">
+                <div style="text-align:right; font-size:12px;">
+                    <div><b>المديرية:</b> ${directorateTitle}</div>
+                    <div><b>المدرسة:</b> ${schoolTitle}</div>
+                    <div><b>الصف الدراسي:</b> ${grade}</div>
+                </div>
+                <div style="text-align:center;">
+                    <h3 style="margin:0; color:#1a365d;">لوحة شرف وترتيب الأوائل</h3>
+                    <small>${termLabel}</small><small style="display:block;margin-top:4px">ممتاز 90–100% | جيد جداً 80–89% | جيد 65–79% | مقبول 50–64% | راسب أقل من 50%</small>
+                </div>
+                <div>${logoHtml}</div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>الترتيب</th>
+                        <th>رقم الجلوس</th>
+                        <th>اسم الطالب</th>
+                        <th>المجموع</th>
+                        <th>النسبة المئوية</th>
+                        <th>التقدير</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${rowsHtml || '<tr><td colspan="6">لا يوجد طلاب مسجلون في هذا الصف</td></tr>'}
+                </tbody>
+            </table>
+            <div style="display:flex; justify-content:space-between; margin-top:25px; padding:0 20px; font-size:12px;">
+                <div><b>رئيس الكنترول:</b> ..................................</div>
+                <div><b>مدير المدرسة:</b> ..................................</div>
+            </div>
+        `;
+    }
+
+    function renderCerts() {
+        const grade = document.getElementById('certGrade').value;
+        const subs = getSubjectsForGrade(grade);
+        const area = document.getElementById('certsArea');
+        const filtered = db.students.filter(s => s.grade === grade).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+        const schoolTitle = db.schoolName ? db.schoolName : "......................";
+        const logoHtml = db.schoolLogo ? `<img src="${db.schoolLogo}" class="cert-logo">` : `<div style="width:28px;"></div>`;
+
+        area.innerHTML = filtered.map(s => {
+            let sum1 = 0, sum2 = 0;
+            const rows = subs.map(sub => {
+                const g1 = db.grades[`${s.id}_t1_${sub}`] || { cw: 0, fe: 0 };
+                const g2 = db.grades[`${s.id}_t2_${sub}`] || { cw: 0, fe: 0 };
+                const t1 = Number(g1.cw) + Number(g1.fe);
+                const t2 = Number(g2.cw) + Number(g2.fe);
+                sum1 += t1; sum2 += t2;
+                const tot = t1 + t2;
+                return `<tr><td>${sub}</td><td>${t1}</td><td>${t2}</td><td><b>${tot}</b></td><td>${getGradeLabel(tot)}${tot >= 50 ? ' · ناجح' : ' · راسب'}</td></tr>`;
+            }).join('');
+            const grand = sum1 + sum2;
+            const max = subs.length * 100;
+            return `
+                <div class="cert">
+                    <div class="cert-header">
+                        <div style="text-align:right; font-size:8px;">
+                            <div><b>المديرية:</b> ${db.directorate || "......................"}</div>
+                            <div><b>المدرسة:</b> ${schoolTitle}</div>
+                            <div><b>العام:</b> 2026 / 2027 م</div>
+                        </div>
+                        <div style="text-align:center;">
+                            <strong style="color:#1a365d; font-size:10px;">إشعار درجات الطالب</strong>
+                        </div>
+                        <div>${logoHtml}</div>
+                    </div>
+                    <div class="cert-info">
+                        <b>الاسم:</b> ${s.name} | <b>الصف:</b> ${s.grade} | <b>الجلوس:</b> ${s.seat}
+                    </div>
+                    <table>
+                        <thead><tr><th>المادة</th><th>ف1</th><th>ف2</th><th>المجموع</th><th>النتيجة</th></tr></thead>
+                        <tbody>
+                            ${rows}
+                            <tr style="background:#edf2f7;font-weight:bold;">
+                                <td>المجموع</td><td>${sum1}</td><td>${sum2}</td><td>${grand}/${max}</td><td>${((grand/max)*100).toFixed(1)}%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="cert-info"><b>التقدير العام:</b> ${getGradeLabel(max ? (grand/max)*100 : 0)} · <b>النسبة:</b> ${((grand/max)*100 || 0).toFixed(1)}%</div>
+                    <div class="cert-footer">
+                        <div><b>رئيس الكنترول:</b> ...........</div>
+                        <div><b>مدير المدرسة:</b> ...........</div>
+                    </div>
+                </div>`;
+        }).join('');
+    }
+
+
+    function getHalls(){ return [...new Set(db.students.map(s=>String(s.hall)).filter(h=>h!=='-'&&h!=='undefined'))].sort((a,b)=>Number(a)-Number(b)); }
+    function addStaffMember(){
+      const name=document.getElementById('staffName').value.trim(); if(!name) return alert('اكتب اسم الملاحظ أولاً');
+      db.staff.push({id:Date.now()+Math.random(),name,phone:document.getElementById('staffPhone').value.trim(),hall:''});
+      document.getElementById('staffName').value=''; document.getElementById('staffPhone').value=''; saveDB(); renderStaff();
+    }
+    function renderStaff(){
+      const area=document.getElementById('staffArea'); if(!area)return;
+      const halls=getHalls();
+      area.innerHTML='<h4>قائمة الملاحظين ('+db.staff.length+')</h4><div style="overflow-x:auto"><table><thead><tr><th>م</th><th>اسم الملاحظ</th><th>التواصل</th><th>القاعة</th><th>إجراء</th></tr></thead><tbody>'+db.staff.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHTML(x.name)+'</td><td>'+escapeHTML(x.phone||'—')+'</td><td><select onchange="setStaffHall(\''+x.id+'\',this.value)"><option value="">غير محدد</option>'+halls.map(h=>'<option value="'+h+'" '+(String(x.hall)===h?'selected':'')+'>القاعة '+h+'</option>').join('')+'</select></td><td><button onclick="deleteStaff(\''+x.id+'\')">حذف</button></td></tr>').join('')+'</tbody></table></div>'+(db.staff.length?'':'<p>لم تتم إضافة ملاحظين بعد.</p>');
+    }
+    function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+    function setStaffHall(id,hall){const x=db.staff.find(x=>String(x.id)===String(id));if(x){x.hall=hall;saveDB();}}
+    function deleteStaff(id){if(confirm('حذف هذا الملاحظ؟')){db.staff=db.staff.filter(x=>String(x.id)!==String(id));saveDB();renderStaff();}}
+    function autoAssignStaff(){const halls=getHalls();if(!db.staff.length||!halls.length)return alert('أضف الملاحظين ووزّع الطلاب على القاعات أولاً');db.staff.forEach((x,i)=>x.hall=halls[i%halls.length]);saveDB();renderStaff();alert('تم توزيع الملاحظين بالتساوي على القاعات.');}
+    function printStaffAssignments(){const rows=db.staff.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHTML(x.name)+'</td><td>'+escapeHTML(x.phone||'')+'</td><td>'+escapeHTML(x.hall||'غير محدد')+'</td><td>........................</td></tr>').join('');printDocument('كشف توزيع الملاحظين','<p>المديرية: '+escapeHTML(db.directorate||'')+' — المدرسة: '+escapeHTML(db.schoolName||'')+'</p><table><tr><th>م</th><th>الملاحظ</th><th>التواصل</th><th>القاعة</th><th>التوقيع</th></tr>'+rows+'</table>');}
+    function initExamSchedule(){const g=document.getElementById('examGrade');if(!g)return;g.innerHTML=GRADE_ORDER.map(x=>'<option>'+x+'</option>').join('');updateExamSubjects();renderExamSchedule();}
+    function updateExamSubjects(){const g=document.getElementById('examGrade').value;document.getElementById('examSubject').innerHTML=getSubjectsForGrade(g).map(x=>'<option>'+x+'</option>').join('');}
+    function addExamSchedule(){const grade=document.getElementById('examGrade').value,subject=document.getElementById('examSubject').value,date=document.getElementById('examDate').value,time=document.getElementById('examTime').value.trim();if(!date||!time)return alert('حدد تاريخ الاختبار ووقته');db.schedules.push({id:Date.now(),grade,subject,date,time,notes:document.getElementById('examNotes').value.trim()});db.schedules.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));saveDB();renderExamSchedule();}
+    function renderExamSchedule(){const a=document.getElementById('examScheduleArea');if(!a)return;a.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>الصف</th><th>المادة</th><th>التاريخ</th><th>الوقت</th><th>ملاحظات</th><th class="no-print">حذف</th></tr></thead><tbody>'+db.schedules.map(x=>'<tr><td>'+escapeHTML(x.grade)+'</td><td>'+escapeHTML(x.subject)+'</td><td>'+escapeHTML(x.date)+'</td><td>'+escapeHTML(x.time)+'</td><td>'+escapeHTML(x.notes||'')+'</td><td class="no-print"><button onclick="deleteExamSchedule('+x.id+')">حذف</button></td></tr>').join('')+'</tbody></table></div>'+(db.schedules.length?'':'<p>لم تتم إضافة مواعيد بعد.</p>');}
+    function deleteExamSchedule(id){db.schedules=db.schedules.filter(x=>x.id!==id);saveDB();renderExamSchedule();}
+    function printExamSchedule(){const html='<table><tr><th>الصف</th><th>المادة</th><th>التاريخ</th><th>الوقت</th><th>ملاحظات</th></tr>'+db.schedules.map(x=>'<tr><td>'+escapeHTML(x.grade)+'</td><td>'+escapeHTML(x.subject)+'</td><td>'+escapeHTML(x.date)+'</td><td>'+escapeHTML(x.time)+'</td><td>'+escapeHTML(x.notes||'')+'</td></tr>').join('')+'</table>';printDocument('جدول سير الاختبارات','<p>المديرية: '+escapeHTML(db.directorate||'')+' — المدرسة: '+escapeHTML(db.schoolName||'')+'</p>'+html);}
+    function initCommitteeAttendance(){const d=document.getElementById('committeeDate');if(!d.value){const now=new Date();d.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');}const h=document.getElementById('committeeHall');h.innerHTML=getHalls().map(x=>'<option value="'+x+'">القاعة '+x+'</option>').join('');renderCommitteeAttendance();}
+    function renderCommitteeAttendance(){const date=document.getElementById('committeeDate').value,hall=document.getElementById('committeeHall').value,a=document.getElementById('committeeAttendanceArea');if(!a)return;const key=date+'_'+hall;db.committeeAttendance[key]=db.committeeAttendance[key]||{};const assigned=db.staff.filter(x=>String(x.hall)===String(hall));a.innerHTML='<h4>القاعة '+escapeHTML(hall||'—')+' · '+escapeHTML(date||'')+'</h4><table><thead><tr><th>الملاحظ</th><th>حاضر</th><th>غائب</th><th>ملاحظات</th></tr></thead><tbody>'+assigned.map(x=>{const v=db.committeeAttendance[key][x.id]||{};return '<tr><td>'+escapeHTML(x.name)+'</td><td><input type="radio" name="att_'+x.id+'" '+(v.status==='حاضر'?'checked':'')+' onchange="setCommitteeAttendance(\''+key+'\',\''+x.id+'\',\'حاضر\')"></td><td><input type="radio" name="att_'+x.id+'" '+(v.status==='غائب'?'checked':'')+' onchange="setCommitteeAttendance(\''+key+'\',\''+x.id+'\',\'غائب\')"></td><td><input value="'+escapeHTML(v.note||'')+'" onchange="setCommitteeNote(\''+key+'\',\''+x.id+'\',this.value)"></td></tr>';}).join('')+'</tbody></table><p class="muted">يُحفظ الحضور تلقائياً على هذا الجهاز.</p>'+(assigned.length?'':'<p>لا يوجد ملاحظون مخصصون لهذه القاعة. أضفهم أو نفّذ التوزيع التلقائي.</p>');}
+    function setCommitteeAttendance(k,id,status){db.committeeAttendance[k]=db.committeeAttendance[k]||{};db.committeeAttendance[k][id]=db.committeeAttendance[k][id]||{};db.committeeAttendance[k][id].status=status;saveDB();}
+    function setCommitteeNote(k,id,note){db.committeeAttendance[k]=db.committeeAttendance[k]||{};db.committeeAttendance[k][id]=db.committeeAttendance[k][id]||{};db.committeeAttendance[k][id].note=note;saveDB();}
+
+    function renderStudentAttendance(){const date=document.getElementById('committeeDate').value,hall=document.getElementById('committeeHall').value,a=document.getElementById('studentAttendanceArea');if(!a)return;const key=date+'_'+hall;db.studentAttendance[key]=db.studentAttendance[key]||{};const list=db.students.filter(x=>String(x.hall)===String(hall)).sort((x,y)=>Number(x.seat)-Number(y.seat));a.innerHTML='<h4>كشف حضور وغياب الطلاب · القاعة '+escapeHTML(hall||'—')+' · '+escapeHTML(date||'')+'</h4><div style="overflow-x:auto"><table><thead><tr><th>رقم الجلوس</th><th>اسم الطالب</th><th>حاضر</th><th>غائب</th><th>ملاحظة</th></tr></thead><tbody>'+list.map(st=>{const v=db.studentAttendance[key][st.id]||{};return '<tr><td>'+escapeHTML(st.seat)+'</td><td>'+escapeHTML(st.name)+'</td><td><input type="radio" name="stuatt_'+st.id+'" '+(v.status==='حاضر'?'checked':'')+' onchange="setStudentAttendance(\''+key+'\',\''+st.id+'\',\'حاضر\')"></td><td><input type="radio" name="stuatt_'+st.id+'" '+(v.status==='غائب'?'checked':'')+' onchange="setStudentAttendance(\''+key+'\',\''+st.id+'\',\'غائب\')"></td><td><input value="'+escapeHTML(v.note||'')+'" onchange="setStudentAttendanceNote(\''+key+'\',\''+st.id+'\',this.value)"></td></tr>';}).join('')+'</tbody></table></div>'+(list.length?'':'<p>لا يوجد طلاب موزعون على هذه القاعة.</p>');}
+    function setStudentAttendance(k,id,status){db.studentAttendance[k]=db.studentAttendance[k]||{};db.studentAttendance[k][id]=db.studentAttendance[k][id]||{};db.studentAttendance[k][id].status=status;saveDB();}
+    function setStudentAttendanceNote(k,id,note){db.studentAttendance[k]=db.studentAttendance[k]||{};db.studentAttendance[k][id]=db.studentAttendance[k][id]||{};db.studentAttendance[k][id].note=note;saveDB();}
+    function printStudentAttendance(absentOnly){const date=document.getElementById('committeeDate').value,hall=document.getElementById('committeeHall').value,key=date+'_'+hall,records=db.studentAttendance[key]||{},list=db.students.filter(x=>String(x.hall)===String(hall)).sort((x,y)=>Number(x.seat)-Number(y.seat)).filter(x=>!absentOnly||records[x.id]?.status==='غائب');const rows=list.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHTML(x.seat)+'</td><td>'+escapeHTML(x.name)+'</td><td>'+escapeHTML(records[x.id]?.status||'لم يحدد')+'</td><td>'+escapeHTML(records[x.id]?.note||'')+'</td><td>................</td></tr>').join('');printDocument(absentOnly?'إشعارات غياب الطلاب':'كشف حضور وغياب الطلاب','<p>المديرية: '+escapeHTML(db.directorate||'')+' — المدرسة: '+escapeHTML(db.schoolName||'')+'</p><p>التاريخ: '+escapeHTML(date)+' — القاعة: '+escapeHTML(hall)+'</p><table><tr><th>م</th><th>الجلوس</th><th>اسم الطالب</th><th>الحالة</th><th>ملاحظة</th><th>التوقيع</th></tr>'+rows+'</table>');}
+
+    function printCommitteeMinutes(title){const date=document.getElementById('committeeDate').value,hall=document.getElementById('committeeHall').value,key=date+'_'+hall,assigned=db.staff.filter(x=>String(x.hall)===String(hall));const rows=assigned.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHTML(x.name)+'</td><td>'+escapeHTML((db.committeeAttendance[key]||{})[x.id]?.status||'')+'</td><td>'+escapeHTML((db.committeeAttendance[key]||{})[x.id]?.note||'')+'</td><td>................</td></tr>').join('');printDocument(title,'<p>المديرية: '+escapeHTML(db.directorate||'')+' — المدرسة: '+escapeHTML(db.schoolName||'')+'</p><p>التاريخ: '+escapeHTML(date)+' — القاعة: '+escapeHTML(hall)+'</p><table><tr><th>م</th><th>اسم الملاحظ</th><th>الحالة</th><th>ملاحظات</th><th>التوقيع</th></tr>'+rows+'</table><p style="margin-top:40px">رئيس اللجنة: ..........................　 مدير المدرسة: ..........................</p>');}
+    function printDocument(title,content){const w=window.open('','_blank');if(!w)return alert('اسمح بالنوافذ المنبثقة للطباعة');w.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>'+title+'</title><style>body{font-family:Tahoma,Arial;padding:20px}h2{text-align:center;color:#1a365d}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{border:1px solid #555;padding:8px;text-align:center}th{background:#e8eef5}</style><h2>'+title+'</h2>'+content+'</html>');w.document.close();w.focus();w.print();}
+    function initSecretGradeEntry(){const g=document.getElementById('secretGrade');g.innerHTML=GRADE_ORDER.map(x=>'<option>'+x+'</option>').join('');}
+    function lookupSecretStudent(){const grade=document.getElementById('secretGrade').value,term=document.getElementById('secretGradeTerm').value,q=document.getElementById('secretLookup').value.trim();const secretField=term==='t1'?'sec1':'sec2';const st=db.students.find(x=>x.grade===grade&&(String(x[secretField])===q||x.name===q));if(!st)return alert('لم يتم العثور على الطالب. تحقق من الصف والرقم السري أو الاسم.');const subs=getSubjectsForGrade(grade),a=document.getElementById('secretGradeEntry');a.innerHTML='<h4>رصد درجات: '+escapeHTML(st.name)+' · رقم الجلوس '+escapeHTML(st.seat)+'</h4><div class="grid">'+subs.map((sub,i)=>{const key=st.id+'_'+term+'_'+sub,v=db.grades[key]||{cw:0,fe:0};return '<div class="card"><b>'+escapeHTML(sub)+'</b><label>أعمال (20)</label><input type="number" min="0" max="20" id="sec_cw_'+i+'" value="'+Number(v.cw||0)+'"><label>اختبار (30)</label><input type="number" min="0" max="30" id="sec_fe_'+i+'" value="'+Number(v.fe||0)+'"><input type="hidden" id="sec_sub_'+i+'" value="'+escapeHTML(sub)+'"></div>';}).join('')+'</div><button class="btn-action btn-green btn-full" onclick="saveSecretGrades(\''+st.id+'\',\''+term+'\','+subs.length+')">حفظ درجات الطالب</button>';}
+    function saveSecretGrades(id,term,n){const st=db.students.find(x=>String(x.id)===String(id));if(!st)return;for(let i=0;i<n;i++){const sub=document.getElementById('sec_sub_'+i).value,cw=Number(document.getElementById('sec_cw_'+i).value),fe=Number(document.getElementById('sec_fe_'+i).value);if(!Number.isFinite(cw)||!Number.isFinite(fe)||cw<0||cw>20||fe<0||fe>30)return alert('تحقق من الدرجات: الأعمال من 20 والاختبار من 30.');db.grades[id+'_'+term+'_'+sub]={cw,fe};}saveDB();alert('تم حفظ درجات الطالب بنجاح.');}
+    async function deriveBackupKey(password,salt){const enc=new TextEncoder(),base=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+    async function exportEncryptedBackup(){try{const pw=document.getElementById('backupPassword').value;if(pw.length<8)return alert('استخدم كلمة مرور من 8 أحرف على الأقل.');const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await deriveBackupKey(pw,salt),plain=new TextEncoder().encode(JSON.stringify(db)),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);const pack={v:1,salt:Array.from(salt),iv:Array.from(iv),data:Array.from(new Uint8Array(cipher))};downloadBlob(new Blob([JSON.stringify(pack)],{type:'application/octet-stream'}),'نسخة-كنترول-مشفرة.enc');alert('تم إنشاء النسخة الاحتياطية المشفرة.');}catch(e){alert('تعذر التشفير في هذا المتصفح. افتح الصفحة عبر اتصال آمن HTTPS.');}}
+    async function importEncryptedBackup(){try{const pw=document.getElementById('backupPassword').value,file=document.getElementById('encryptedBackupFile').files[0];if(!pw||!file)return alert('أدخل كلمة المرور واختر ملف النسخة المشفرة.');const pack=JSON.parse(await file.text());if(pack.v!==1)throw Error('version');const key=await deriveBackupKey(pw,new Uint8Array(pack.salt)),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(pack.iv)},key,new Uint8Array(pack.data));const restored=JSON.parse(new TextDecoder().decode(plain));if(!restored||!Array.isArray(restored.students)||!restored.grades)throw Error('data');if(!confirm('سيتم استبدال البيانات الحالية بمحتويات النسخة. هل تريد المتابعة؟'))return;db=restored;db.staff=db.staff||[];db.schedules=db.schedules||[];db.committeeAttendance=db.committeeAttendance||{};db.studentAttendance=db.studentAttendance||{};saveDB();renderStudents();alert('تم فك التشفير واستعادة البيانات بنجاح.');}catch(e){alert('فشل فك التشفير. تأكد من كلمة المرور وصحة الملف.');}}
+    function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+
+    function exportBackup() {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
+        const a = document.createElement('a');
+        a.setAttribute("href", dataStr);
+        a.setAttribute("download", "نسخة_احتياطية_كنترول.json");
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    }
+
+    function importBackup(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                db = JSON.parse(e.target.result);
+                db.staff = db.staff || []; db.schedules = db.schedules || []; db.committeeAttendance = db.committeeAttendance || {}; db.studentAttendance = db.studentAttendance || {};
+                saveDB();
+                renderStudents();
+                alert("تم استعادة البيانات بنجاح!");
+            } catch (err) {
+                alert("ملف النسخة الاحتياطية غير صالح!");
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    renderStudents();
+</script>
+</body>
+</html>
